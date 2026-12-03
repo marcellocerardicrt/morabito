@@ -206,6 +206,59 @@
     }).observe(sugar);
   }
 
+  // Foto in 4K a tutto schermo: subito la versione già scaricata, poi il 4K quando arriva
+  const lb = $('#lightbox');
+  if (lb && typeof lb.showModal === 'function') {
+    const stage = $('#lightboxStage');
+    const lbImg = lb.querySelector('.lightbox__img');
+    const badge = lb.querySelector('.lightbox__badge');
+    const cap = lb.querySelector('.lightbox__cap');
+    let opener = null;
+    const openPhoto = img => {
+      opener = img;
+      lb.classList.remove('is-hd', 'is-zoom');
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt;
+      cap.textContent = img.alt;
+      badge.textContent = 'Carico il 4K…';
+      lb.showModal();
+      const hd = new Image();
+      hd.onload = () => {
+        if (!lb.open || opener !== img) return;
+        lbImg.src = hd.src;
+        lb.classList.add('is-hd');
+        badge.textContent = '4K · tocca per ingrandire';
+      };
+      hd.src = img.dataset.full;
+    };
+    document.querySelectorAll('img[data-full]').forEach(img => {
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', 'Apri la foto in 4K: ' + img.alt);
+      img.addEventListener('click', () => openPhoto(img));
+      img.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPhoto(img); } });
+    });
+    // tocco sulla foto: zoom al 100% sul punto toccato; tocco fuori: chiude
+    lbImg.addEventListener('click', e => {
+      e.stopPropagation();
+      const r = lbImg.getBoundingClientRect();
+      const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+      const zoom = !lb.classList.contains('is-zoom');
+      lb.classList.toggle('is-zoom', zoom);
+      if (lb.classList.contains('is-hd')) badge.textContent = zoom ? '4K · tocca per tornare' : '4K · tocca per ingrandire';
+      if (zoom) {
+        stage.scrollLeft = fx * lbImg.offsetWidth - stage.clientWidth / 2;
+        stage.scrollTop = fy * lbImg.offsetHeight - stage.clientHeight / 2;
+      }
+    });
+    lb.addEventListener('click', e => { if (e.target !== lbImg) lb.close(); });
+    lb.addEventListener('close', () => {
+      lb.classList.remove('is-zoom');
+      if (opener) opener.focus({ preventScroll: true });
+      opener = null;
+    });
+  }
+
   // Loop di scroll (parallax, frame, manifesto, nav)
   const labFrame = $('#labFrame');
   const wa = $('.wa-float');

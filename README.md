@@ -6,7 +6,8 @@ Sito statico (HTML + CSS + JavaScript, nessuna libreria a pagamento) pronto per 
 - `index.html` – pagina e testi, dati SEO (title, description, Open Graph, schema.org Bakery)
 - `css/style.css` – stile e layout responsive
 - `js/main.js` – animazioni e contatti (numero WhatsApp/telefono in `CONFIG` in cima al file)
-- `images/` – foto della pasticceria (formato WebP leggero) e immagine di anteprima per i social (`og-morabito.jpg`)
+- `images/` – foto della pasticceria in WebP, in più misure (`-480`, `-960`, `-1200`, `-1600`, `-2400`): il browser scarica solo quella adatta allo schermo (`srcset`). Più l'immagine di anteprima per i social (`og-morabito.jpg`)
+- `images/4k/` – le foto in 4K (ingrandite con Real-ESRGAN, open source): si aprono solo quando il cliente tocca una foto
 - `favicon.svg`, `robots.txt`, `sitemap.xml`, `.nojekyll`
 
 ## Pubblicare su GitHub Pages
