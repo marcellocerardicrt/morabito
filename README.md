@@ -6,6 +6,7 @@ Sito statico (HTML + CSS + JavaScript, nessuna libreria a pagamento) pronto per 
 - `index.html` – pagina e testi, dati SEO (title, description, Open Graph, schema.org Bakery)
 - `css/style.css` – stile e layout responsive
 - `js/main.js` – animazioni e contatti (numero WhatsApp/telefono in `CONFIG` in cima al file)
+- `images/` – foto della pasticceria (formato WebP leggero) e immagine di anteprima per i social (`og-morabito.jpg`)
 - `favicon.svg`, `robots.txt`, `sitemap.xml`, `.nojekyll`
 
 ## Pubblicare su GitHub Pages
@@ -17,4 +18,4 @@ Sito statico (HTML + CSS + JavaScript, nessuna libreria a pagamento) pronto per 
 - Numero di telefono/WhatsApp (+39 339 694 0004, preso da fonti pubbliche): cambialo in `js/main.js` e in `index.html`.
 - Orari di apertura: aggiungili nella sezione Contatti e nel blocco schema.org.
 - La vetrina in apertura (tenda, alzatina, graffa, campana) è disegnata in SVG/CSS dentro `index.html`: nessun file pesante da caricare.
-- Video della sezione "storia": gratuito da motionsites.ai; puoi sostituirlo con un video reale della pasticceria (file .mp4 nella cartella, cambia `data-src`).
+- Recensioni: per aggiungerne altre, nella sezione RECENSIONI di `index.html` c'è un modello da copiare.

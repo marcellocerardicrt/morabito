@@ -150,20 +150,6 @@
     if (reduce) words.forEach(w => w.classList.add('on'));
   }
 
-  // Video del laboratorio: caricato solo quando serve
-  const labVideo = $('.lab__video');
-  if (labVideo) {
-    const lv = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          if (!labVideo.src) { labVideo.src = labVideo.dataset.src; }
-          if (!reduce) labVideo.play().catch(() => {});
-        } else if (labVideo.src) { labVideo.pause(); }
-      });
-    }, { rootMargin: '300px 0px' });
-    lv.observe(labVideo);
-  }
-
   // Vetrina: l'alzatina segue appena il mouse
   const heroArt = $('#heroArt');
   const hero = $('.hero');
