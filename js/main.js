@@ -150,17 +150,60 @@
     if (reduce) words.forEach(w => w.classList.add('on'));
   }
 
-  // Vetrina: l'alzatina segue appena il mouse
-  const heroArt = $('#heroArt');
+  // HERO: l'insegna. Zoom d'ingresso quando la foto è pronta
   const hero = $('.hero');
-  if (heroArt && !reduce && window.matchMedia('(hover: hover)').matches) {
+  const heroImg = $('.hero__img');
+  const heroMedia = $('#heroMedia');
+  const heroInner = $('.hero__inner');
+  const stacked = window.matchMedia('(max-width: 900px), (max-aspect-ratio: 1/1)');
+  if (hero && heroImg) {
+    const ready = () => hero.classList.add('is-ready');
+    if (heroImg.complete && heroImg.naturalWidth) ready();
+    else { heroImg.addEventListener('load', ready, { once: true }); heroImg.addEventListener('error', ready, { once: true }); setTimeout(ready, 2500); }
+  }
+
+  // Parallasse col mouse (solo desktop)
+  let mx = 0, my = 0;
+  if (hero && !reduce && window.matchMedia('(hover: hover)').matches) {
     hero.addEventListener('mousemove', e => {
       const r = hero.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      heroArt.style.transform = `perspective(900px) rotateY(${x * 8}deg) rotateX(${-y * 4}deg)`;
+      mx = (e.clientX - r.left) / r.width - .5; my = (e.clientY - r.top) / r.height - .5;
+      if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
     });
-    hero.addEventListener('mouseleave', () => { heroArt.style.transform = ''; });
-    heroArt.style.transition = 'transform .6s cubic-bezier(.22,1,.36,1)';
+  }
+
+  // Zucchero a velo che scende sulla foto
+  const sugar = $('#heroSugar');
+  if (sugar && !reduce) {
+    const ctx = sugar.getContext('2d');
+    let W = 0, H = 0, parts = [], running = false, raf = 0;
+    const DPR = Math.min(2, window.devicePixelRatio || 1);
+    const make = (initial) => ({
+      x: Math.random() * W, y: initial ? Math.random() * H : -6,
+      r: .5 + Math.random() * 1.5, vy: .18 + Math.random() * .45,
+      ph: Math.random() * 6.28, sw: .2 + Math.random() * .5, a: .25 + Math.random() * .5
+    });
+    const size = () => {
+      W = sugar.clientWidth; H = sugar.clientHeight;
+      sugar.width = W * DPR; sugar.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      const n = Math.min(90, Math.round(W * H / 15000));
+      parts = Array.from({ length: n }, () => make(true));
+    };
+    const tick = (t) => {
+      ctx.clearRect(0, 0, W, H);
+      for (const p of parts) {
+        p.y += p.vy; p.x += Math.sin(t / 1400 + p.ph) * p.sw * .3;
+        if (p.y > H + 6) Object.assign(p, make(false));
+        ctx.globalAlpha = p.a; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    ctx.fillStyle = '#fffaf0';
+    size(); window.addEventListener('resize', () => { size(); ctx.fillStyle = '#fffaf0'; });
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !running) { running = true; raf = requestAnimationFrame(tick); }
+      else if (!e.isIntersecting && running) { running = false; cancelAnimationFrame(raf); }
+    }).observe(sugar);
   }
 
   // Loop di scroll (parallax, frame, manifesto, nav)
@@ -175,6 +218,14 @@
     wa.classList.toggle('is-in', sy > vh * .6);
 
     if (reduce) return;
+    if (heroMedia && sy < vh * 1.2) {
+      if (stacked.matches) { heroMedia.style.transform = ''; heroInner.style.transform = ''; heroInner.style.opacity = ''; }
+      else {
+        heroMedia.style.transform = `translate3d(${mx * -18}px, ${sy * .22 + my * -12}px, 0)`;
+        heroInner.style.transform = `translate3d(0, ${sy * -.12}px, 0)`;
+        heroInner.style.opacity = String(Math.max(0, 1 - sy / (vh * .7)));
+      }
+    }
 
     if (labFrame) {
       const r = labFrame.getBoundingClientRect();
